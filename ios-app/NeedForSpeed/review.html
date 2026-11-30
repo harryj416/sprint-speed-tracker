@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rep review</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1111;--surface:#181d1c;--ink:#f3f6f5;--muted:#a6b0ae;--line:#2d3533;--accent:#ccf57a;--blue:#8abcf7;--gold:#e8b878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.4}
+main{padding:12px 20px 30px;max-width:720px;margin:auto}h2{font-size:17px;margin:18px 0 10px}p{margin:7px 0}button,input,select{font:inherit;color:inherit}button,select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px}button{cursor:pointer}button[aria-selected=true]{background:var(--accent);color:#151b0c;border-color:var(--accent);font-weight:600}button:disabled{opacity:.45}input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0}input[type=number]{width:88px;padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:8px}label{font-size:13px;color:var(--muted)}.segments{display:flex;gap:5px;margin:12px 0}.segments button{flex:1;min-width:0;padding:10px 5px;font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.muted,.caption{color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.metric{font-variant-numeric:tabular-nums;font-size:27px;font-weight:650;letter-spacing:-.6px}.metric small{font-size:12px;font-weight:400;color:var(--muted)}.panel{background:var(--surface);border-radius:12px;padding:11px;margin:10px 0}.panel label{display:block}.legend{font-size:12px;display:flex;gap:12px;flex-wrap:wrap}.legend label{display:inline-flex;align-items:center;gap:4px}.accent{color:var(--accent)}.blue{color:var(--blue)}.gold{color:var(--gold)}#chart{height:290px;width:100%;min-width:0}#route{display:block;width:100%;touch-action:pan-y;min-height:220px}#point,#selectionStats{font-variant-numeric:tabular-nums}#point{font-size:15px}#notice{font-size:13px;color:var(--muted)}.flex{flex:1;min-width:0}[hidden]{display:none!important}.selection{display:grid;gap:5px}.selection .row{justify-content:space-between}.selection input[type=range]{margin:0}.danger{color:#f0b66d}details{margin-top:14px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<p id="loading" role="status">Opening recording…</p>
+<div id="review" hidden>
+<div class="metrics">
+<div><div class="caption">Peak recorded speed</div><div class="metric"><span id="peak">—</span> <small>m/s</small></div></div>
+<div><div class="caption">Selected distance</div><div class="metric"><span id="distance">—</span> <small>m</small></div></div>
+</div>
+<p id="repSummary" class="muted"></p>
+<div class="segments" role="tablist" aria-label="Review view">
+<button data-mode="speed" role="tab" aria-selected="true">Speed</button><button data-mode="compare" role="tab" aria-selected="false">Compare</button><button data-mode="track" role="tab" aria-selected="false">Track</button>
+</div>
+<div id="graphPanel">
+<div id="speedSettings">
+<div class="legend">
+<label class="blue"><input id="rawVisible" type="checkbox" checked>Raw</label>
+<label class="accent"><input id="estimatedVisible" type="checkbox" checked>Estimated</label>
+<label class="gold"><input id="fitVisible" type="checkbox">Smooth curve</label>
+</div>
+<label id="fitSettings" hidden>Curve smoothing window <strong id="fitSeconds"></strong>
+<input id="fitWindow" aria-label="Curve smoothing window in seconds" type="range" min="0.3" max="2" step="0.1" value="0.8"></label>
+</div>
+<div id="compareSettings" hidden>
+<label>Comparison interval <select id="compareWindow"><option value="1">0.1 s</option><option value="5">0.5 s</option><option value="10" selected>1 s</option><option value="20">2 s</option><option value="50">5 s</option></select></label>
+<p class="legend"><span class="blue">Position-derived</span><span class="gold">GNSS vector average</span></p>
+</div>
+<div id="chart" aria-label="Interactive velocity versus time chart"></div>
+<div class="row"><button id="zoomIn">Zoom in</button><button id="zoomOut">Zoom out</button><button id="zoomSelection">Focus interval</button><button id="zoomFull">Full</button></div>
+<p class="caption">Pinch to zoom, drag to pan, touch a sample to inspect it. Speed is in m/s.</p>
+</div>
+<div id="trackPanel" hidden>
+<div class="row">
+<label>View <select id="routeMode"><option value="track">400 m oval</option><option value="original">Original route</option></select></label>
+<label id="directionLabel">Direction <select id="trackDirection"><option value="1">Counterclockwise</option><option value="-1">Clockwise</option></select></label>
+</div>
+<svg id="route" viewBox="0 0 600 350" role="img" aria-label="Recorded route in equal-distance coordinates"></svg>
+<div id="trackStartControl" class="row"><label>Start on oval <input id="trackStart" type="number" min="0" max="399.9" step="0.1" value="0"> m</label><span class="caption">Tap the oval to place the selected start.</span></div>
+<p class="legend"><span class="blue">Position path</span><span class="gold">Integrated N/E velocity</span></p>
+<p id="trackNote" class="caption"></p>
+</div>
+<div class="panel">
+<div class="row"><strong id="time">—</strong><button id="play">Play</button><button id="useCursorAsStart">Set as start</button></div>
+<input id="cursor" type="range" aria-label="Replay time" step="0.01">
+<p id="point"></p>
+</div>
+<h2>Distance &amp; interval</h2>
+<div class="row">
+<label>Distance source <select id="distanceSource"><option value="raw">Raw horizontal</option><option value="estimated">Estimated forward</option><option value="trend">Smooth curve</option></select></label>
+</div>
+<div class="panel selection">
+<div class="row"><label for="intervalStart">A · start</label><strong id="aTime"></strong></div>
+<input id="intervalStart" type="range" aria-label="Selection start" step=".01">
+<div class="row"><label for="intervalEnd">B · end</label><strong id="bTime"></strong></div>
+<input id="intervalEnd" type="range" aria-label="Selection end" step=".01">
+<div class="row"><button id="full">Full recording</button><button id="fast">Fastest 8 s</button><button id="timed" hidden>Timed rep</button></div>
+<p id="selectionStats"></p>
+</div>
+<p id="notice"></p>
+<details><summary>Methods and quality</summary><p>Raw is the horizontal magnitude of recorded north/east velocity. Estimated uses the existing forward-axis Kalman smoother. It assumes a straight running direction. The smooth curve adds a local quadratic fit. The track overlay uses the stored position points and a rigid rotation at the selected start. None of these methods establishes independently validated COM speed.</p><p id="quality"></p><p>Source: local NFSRAW1 recording. TradingView Lightweight Charts.</p></details>
+</div>
+</main>
+<script src="tradingview-5.0.8.js"></script>
+<script src="workout-core.js"></script>
+<script src="track-model.js"></script>
+<script src="review.js"></script>
+</body></html>

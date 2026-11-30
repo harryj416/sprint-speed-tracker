@@ -1,0 +1,58 @@
+# Local configuration and secrets
+.env
+.env.*
+**/config.h
+**/config.local.*
+**/*.local.xcconfig
+*.pem
+*.key
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.p8
+.netrc
+
+# Firmware tools and generated output
+.pio/
+.tools/
+build/
+**/workout_assets.h
+**/tradingview_asset.h
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.a
+
+# Xcode and local settings
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+.DS_Store
+
+# Python / JS
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.playwright/
+test-results/
+
+# Recordings may contain private GNSS locations and timestamps.
+# Only the two deliberately sanitized example recordings are tracked.
+*.nfs
+*.csv
+*.zip
+*.log
+*.memo.txt
+/data/*
+!/data/sample/
+/data/sample/*
+!/data/sample/rep-01.nfs
+!/data/sample/rep-02.nfs
+!/data/sample/README.md

@@ -1,0 +1,8 @@
+#pragma once
+
+// Copy to config.h and set a unique WPA2 passphrase before flashing.
+// Keep the default SSID if using the companion iOS app's connection instructions.
+constexpr char WIFI_AP_SSID[] = "NeedForSpeed";
+constexpr char WIFI_AP_PASSWORD[] = "replace-me-with-a-unique-password";
+static_assert(sizeof(WIFI_AP_PASSWORD) >= 9 && sizeof(WIFI_AP_PASSWORD) <= 64,
+              "WPA2 passphrase must contain 8 to 63 characters");
